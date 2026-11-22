@@ -403,6 +403,33 @@ dialog::backdrop { background: hsl(140 30% 6% / .55); backdrop-filter: blur(3px)
 .dlg li span { color: var(--muted); font-size: var(--step--1); }
 .dlg .cta { margin-top: 0; justify-self: start; }
 
+/* ---------- CTA sticky verso l'app ---------- */
+.sticky-cta {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+  z-index: 55;
+  width: min(440px, calc(100% - 2 * max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))));
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 999px;
+  background: var(--fg); color: var(--bg);
+  text-decoration: none;
+  box-shadow: 0 18px 40px -14px hsl(140 30% 6% / .55);
+  transition: transform .15s;
+}
+.sticky-cta:hover { transform: translateY(-2px); }
+.sticky-cta:active { transform: scale(.98); }
+.sticky-cta .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; flex: none; }
+.sticky-cta .ic svg, .sticky-cta .arr { width: 22px; height: 22px; }
+.sticky-cta .txt { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.sticky-cta .txt b { font-size: var(--step-0); }
+.sticky-cta .txt small { font-size: 12px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sticky-cta .arr { flex: none; opacity: .7; }
+/* spazio in fondo perché la CTA non copra il footer */
+body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
 /* ---------- Footer ---------- */
 footer { border-top: 1px solid var(--line); padding-block: 28px calc(28px + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: var(--step--1); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
@@ -691,6 +718,13 @@ footer nav { display: flex; gap: 18px; }
   </div>
 </dialog>
 
+<!-- CTA sempre visibile: porta all'app (schermata fotocamera) -->
+<a class="sticky-cta" data-app="/scatta" href="#">
+  <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
+  <span class="txt"><b>Apri Gluten Baby</b><small>Scatta, trova e compra senza glutine</small></span>
+  <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+</a>
+
 <footer>
   <div class="wrap">
     <span>© 2026 Gluten Baby</span>
@@ -701,6 +735,13 @@ footer nav { display: flex; gap: 18px; }
   </div>
 </footer>
 
+<script>
+  // glutenbaby.com porta qui. Se arriva un link di accesso/conferma email
+  // (token nell'indirizzo), lo rimandiamo all'app perché completi l'accesso.
+  if (/access_token|refresh_token|error_description|[?&]code=/.test(location.search + location.hash)) {
+    location.replace("/scatta" + location.search + location.hash);
+  }
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
   // ===== Indirizzo dell'app: cambialo qui se usate un dominio diverso =====

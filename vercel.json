@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/", "destination": "/scopri", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/scopri", "destination": "/scopri/index.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }

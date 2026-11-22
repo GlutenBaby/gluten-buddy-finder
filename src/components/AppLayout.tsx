@@ -1,10 +1,9 @@
 import { ReactNode } from "react";
-import { BottomNav, showsScanCta } from "./BottomNav";
+import { BottomNav } from "./BottomNav";
 import { PRIVACY_URL } from "./LegalNotice";
 import appBackground from "@/assets/app-background.jpeg";
 
-import { Link, useLocation } from "react-router-dom";
-import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
 
 export function AppLayout({
   children,
@@ -15,9 +14,8 @@ export function AppLayout({
   title?: string;
   topbar?: ReactNode;
 }) {
-  const { pathname } = useLocation();
   return (
-    <div className={cn("relative min-h-screen", showsScanCta(pathname) ? "pb-44" : "pb-24")}>
+    <div className="relative min-h-screen pb-24">
       <div
         className="fixed inset-0 -z-10 bg-no-repeat bg-bottom bg-background"
         style={{
