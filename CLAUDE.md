@@ -24,6 +24,7 @@ Developed solo by Riccardo Cook. Camilla Andreolli is admin. Sette pending admin
 - `src/pages/ProductDetail.tsx` (`/prodotto/:id`) — product plus other products from the same vendor. `src/pages/Cart.tsx` + `src/hooks/useCart.tsx` — cart grouped by vendor, stored in localStorage; purchase still happens on the vendor site. Vendor = `product_url` domain (`src/lib/vendor.ts`).
 - `src/pages/Sfoglia.tsx` — catalog browser. Search, smart category filter (matches enum + name patterns), paginated grid.
 - `src/pages/Favorites.tsx`, `Account.tsx`, `Auth.tsx`, `Admin.tsx`
+- `public/scopri/index.html` — static landing page, live at glutenbaby.com/scopri (plain HTML, not React; `vercel.json` rewrites `/scopri` to it). Tutorial videos go in `public/scopri/assets/` (`home.mp4`, `tutorial-trova.mp4`, `tutorial-sfoglia.mp4`) and replace the animated mocks automatically.
 - `src/pages/Terms.tsx` (route `/termini`) and `docs/index.html` (privacy policy, on GitHub Pages) — legal pages. Links via `src/components/LegalNotice.tsx` and the `AppLayout` footer.
 - `src/components/AppLayout.tsx` — sticky header w/ optional `topbar` slot, bottom nav, cream wheat bg.
 - `src/components/BottomNav.tsx` — 4 tabs: Home / Sfoglia / Salvati / Account (+ Admin).
