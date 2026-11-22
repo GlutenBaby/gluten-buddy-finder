@@ -25,6 +25,10 @@ interface CartContextValue {
   clearVendor: (vendor: string) => void;
 }
 
+// Paused until there are deals with the vendors. Set to true to bring back the
+// add-to-cart buttons, the Carrello tab and the /carrello page.
+export const CART_ENABLED = false;
+
 const STORAGE_KEY = "gb_cart";
 
 const CartContext = createContext<CartContextValue | null>(null);

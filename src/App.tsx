@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthGateProvider } from "@/hooks/useAuthGate";
-import { CartProvider } from "@/hooks/useCart";
+import { CART_ENABLED, CartProvider } from "@/hooks/useCart";
 import Scan from "./pages/Scan";
 import Confirm from "./pages/Confirm";
 import Results from "./pages/Results";
@@ -37,7 +37,10 @@ const App = () => (
               <Route path="/favorites" element={<Favorites />} />
               <Route path="/sfoglia" element={<Sfoglia />} />
               <Route path="/prodotto/:id" element={<ProductDetail />} />
-              <Route path="/carrello" element={<Cart />} />
+              <Route
+                path="/carrello"
+                element={CART_ENABLED ? <Cart /> : <Navigate to="/sfoglia" replace />}
+              />
               <Route path="/account" element={<Account />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/admin" element={<Admin />} />

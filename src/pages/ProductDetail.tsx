@@ -4,7 +4,7 @@ import { Check, ExternalLink, ImageOff, Loader2, ShoppingCart } from "lucide-rea
 import { AppLayout } from "@/components/AppLayout";
 import { GlutenWarning } from "@/components/GlutenWarning";
 import { supabase } from "@/integrations/supabase/client";
-import { useCart } from "@/hooks/useCart";
+import { CART_ENABLED, useCart } from "@/hooks/useCart";
 import { trackEvent } from "@/lib/analytics";
 import { vendorFilter, vendorFromUrl } from "@/lib/vendor";
 import { cn } from "@/lib/utils";
@@ -26,9 +26,10 @@ function CartButton({ product, small }: { product: Product; small?: boolean }) {
   return (
     <button
       type="button"
+      disabled={!CART_ENABLED}
       onClick={() => (inCart ? remove(product.id) : add(product))}
       className={cn(
-        "flex w-full items-center justify-center gap-1.5 rounded-full font-medium transition active:scale-[0.98]",
+        "flex w-full items-center justify-center gap-1.5 rounded-full font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:border disabled:border-border disabled:bg-secondary disabled:text-muted-foreground disabled:active:scale-100",
         small ? "px-3 py-1.5 text-[11px]" : "px-4 py-3 text-sm",
         inCart
           ? "border border-primary bg-card text-primary"
@@ -36,7 +37,7 @@ function CartButton({ product, small }: { product: Product; small?: boolean }) {
       )}
     >
       <Icon className={small ? "h-3 w-3" : "h-4 w-4"} />
-      {inCart ? "Nel carrello" : "Aggiungi al carrello"}
+      {!CART_ENABLED ? "Coming soon" : inCart ? "Nel carrello" : "Aggiungi al carrello"}
     </button>
   );
 }
@@ -152,7 +153,6 @@ export default function ProductDetail() {
                 Venduto da {vendor}
               </p>
             </div>
-            <CartButton product={product} />
             <a
               href={product.product_url}
               target="_blank"
@@ -164,11 +164,12 @@ export default function ProductDetail() {
                   product.id,
                 )
               }
-              className="flex items-center justify-center gap-1.5 rounded-full border border-border px-4 py-3 text-sm font-medium text-foreground"
+              className="flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground"
             >
               <ExternalLink className="h-4 w-4" />
-              Vai al sito del venditore
+              Compra subito
             </a>
+            <CartButton product={product} />
           </div>
         </div>
 

@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { Home, LayoutGrid, ShoppingCart, Star, User, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useCart } from "@/hooks/useCart";
+import { CART_ENABLED, useCart } from "@/hooks/useCart";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
@@ -11,7 +11,9 @@ export function BottomNav() {
   const items = [
     { to: "/", icon: Home, label: "Home" },
     { to: "/sfoglia", icon: LayoutGrid, label: "Sfoglia" },
-    { to: "/carrello", icon: ShoppingCart, label: "Carrello" },
+    ...(CART_ENABLED
+      ? [{ to: "/carrello", icon: ShoppingCart, label: "Carrello" }]
+      : []),
     { to: "/favorites", icon: Star, label: "Salvati" },
     { to: "/account", icon: User, label: "Account" },
     ...(isAdmin
