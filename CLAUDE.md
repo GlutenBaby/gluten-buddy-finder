@@ -32,10 +32,11 @@ Developed solo by Riccardo Cook. Camilla Andreolli is admin. Sette pending admin
 - `src/hooks/useAuthGate.tsx` — `useAuthGate().requestAuth(action, reason)` opens the modal when guest, runs the action after success.
 - `supabase/functions/recognize-image/index.ts` — Gemini call (direct via OpenAI-compat endpoint). Uses `GEMINI_API_KEY` Supabase secret.
 - `supabase/functions/match-products/index.ts` — finds catalog matches for an ingredient list.
+- `supabase/functions/check-stock/index.ts` — stock check, run every 10 min by pg_cron (job `check-stock`). Each run checks ~80 products not checked in 44h; out of stock / 404 → `out_of_stock = true` (hidden from the app), back in stock → visible again. Shops that block it (403) are left unchanged. Needs the `CHECK_STOCK_SECRET` function secret plus the same value in Vault as `check_stock_secret`. `hidden` is the manual flag and the check never touches it.
 - `supabase/migrations/` — full schema. Most recent are health/rules/categories helpers.
 
 ## Schema (products table)
-Columns: id, name, brand, description, image_url, product_url, category (`product_category` enum), ingredient_tags (text[]), created_by, created_at, updated_at.
+Columns: id, name, brand, description, image_url, product_url, category (`product_category` enum), ingredient_tags (text[]), hidden (manual), out_of_stock + stock_status/stock_detail/stock_checked_at/stock_changed_at (set by check-stock), created_by, created_at, updated_at. Public SELECT only returns rows with `NOT hidden AND NOT out_of_stock` (admins see all); service-role queries (match-products) must filter both themselves.
 
 `product_category` enum values:
 `pasta, biscotti, pane, farina, dolci, snack, cereali, pizza, bevande, altro` plus anything admin added via Mission Control / Categories.
