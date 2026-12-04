@@ -134,6 +134,7 @@ export type Database = {
           created_by: string | null
           description: string | null
           id: string
+          hidden: boolean
           image_url: string | null
           ingredient_tags: string[]
           name: string
@@ -147,6 +148,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          hidden?: boolean
           image_url?: string | null
           ingredient_tags?: string[]
           name: string
@@ -160,6 +162,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          hidden?: boolean
           image_url?: string | null
           ingredient_tags?: string[]
           name?: string
