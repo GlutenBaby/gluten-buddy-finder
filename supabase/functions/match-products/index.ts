@@ -194,6 +194,8 @@ serve(async (req) => {
             .select("*")
             .not("image_url", "is", null)
             .neq("image_url", "")
+            .eq("hidden", false)
+            .eq("out_of_stock", false)
             .or(orFilters)
             .limit(250);
           if (error) console.error("keyword query error", error);
@@ -209,6 +211,8 @@ serve(async (req) => {
             .select("*")
             .not("image_url", "is", null)
             .neq("image_url", "")
+            .eq("hidden", false)
+            .eq("out_of_stock", false)
             .eq("category", "pizza")
             .limit(200);
           if (error) console.error("pizza category query error", error);

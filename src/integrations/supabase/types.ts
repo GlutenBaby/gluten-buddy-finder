@@ -134,10 +134,16 @@ export type Database = {
           created_by: string | null
           description: string | null
           id: string
+          hidden: boolean
           image_url: string | null
           ingredient_tags: string[]
           name: string
+          out_of_stock: boolean
           product_url: string
+          stock_changed_at: string | null
+          stock_checked_at: string | null
+          stock_detail: string | null
+          stock_status: string | null
           updated_at: string
         }
         Insert: {
@@ -147,10 +153,16 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          hidden?: boolean
           image_url?: string | null
           ingredient_tags?: string[]
           name: string
+          out_of_stock?: boolean
           product_url: string
+          stock_changed_at?: string | null
+          stock_checked_at?: string | null
+          stock_detail?: string | null
+          stock_status?: string | null
           updated_at?: string
         }
         Update: {
@@ -160,10 +172,16 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          hidden?: boolean
           image_url?: string | null
           ingredient_tags?: string[]
           name?: string
+          out_of_stock?: boolean
           product_url?: string
+          stock_changed_at?: string | null
+          stock_checked_at?: string | null
+          stock_detail?: string | null
+          stock_status?: string | null
           updated_at?: string
         }
         Relationships: []
