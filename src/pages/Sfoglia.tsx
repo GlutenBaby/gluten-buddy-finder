@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Star, ImageOff, Loader2, X } from "lucide-react";
+import { Search, Star, ImageOff, Loader2, X, SlidersHorizontal } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { GlutenWarning } from "@/components/GlutenWarning";
+import { FiltersSheet } from "@/components/FiltersSheet";
+import { brandById, brandFilter } from "@/lib/brands";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthGate } from "@/hooks/useAuthGate";
@@ -185,15 +187,31 @@ const CATEGORY_NAME_PATTERNS: Record<string, string[]> = {
 const PAGE_SIZE = 30;
 const FILTERS_KEY = "gb_sfoglia_filters";
 
-// Keeps category and search when coming back from a product page.
-function readFilters(): { search: string; category: string } {
+interface SavedFilters {
+  search: string;
+  category: string;
+  brands: string[];
+}
+
+// Keeps search and filters when coming back from a product page.
+function readFilters(): SavedFilters {
+  const defaults: SavedFilters = { search: "", category: "all", brands: [] };
   try {
     const raw = sessionStorage.getItem(FILTERS_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      return {
+        ...defaults,
+        ...saved,
+        brands: Array.isArray(saved.brands)
+          ? saved.brands.filter((b: unknown) => typeof b === "string" && brandById(b))
+          : [],
+      };
+    }
   } catch {
     // storage unavailable: start from the defaults
   }
-  return { search: "", category: "all" };
+  return defaults;
 }
 
 export default function Sfoglia() {
@@ -203,6 +221,8 @@ export default function Sfoglia() {
   const [search, setSearch] = useState(() => readFilters().search);
   const [debouncedSearch, setDebouncedSearch] = useState(search.trim());
   const [category, setCategory] = useState<string>(() => readFilters().category);
+  const [brands, setBrands] = useState<string[]>(() => readFilters().brands);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>(FALLBACK_CATEGORIES);
   const [products, setProducts] = useState<Product[]>([]);
   const [favIds, setFavIds] = useState<Set<string>>(new Set());
@@ -234,16 +254,16 @@ export default function Sfoglia() {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(FILTERS_KEY, JSON.stringify({ search, category }));
+      sessionStorage.setItem(FILTERS_KEY, JSON.stringify({ search, category, brands }));
     } catch {
       // storage unavailable: filters reset on return
     }
-  }, [search, category]);
+  }, [search, category, brands]);
 
-  // Reset page when category changes
+  // Reset page when the filters change
   useEffect(() => {
     setPage(0);
-  }, [category]);
+  }, [category, brands]);
 
   // Load products (first page on category/search change, or paginated on page change)
   useEffect(() => {
@@ -277,6 +297,10 @@ export default function Sfoglia() {
         }
         query = query.or(filter);
       }
+      const brandOr = brandFilter(brands);
+      if (brandOr) {
+        query = query.or(brandOr);
+      }
       if (debouncedSearch) {
         const term = `%${debouncedSearch}%`;
         query = query.or(`name.ilike.${term},brand.ilike.${term}`);
@@ -300,7 +324,7 @@ export default function Sfoglia() {
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch, category, page]);
+  }, [debouncedSearch, category, brands, page]);
 
   // Load current favorites for star-fill state
   useEffect(() => {
@@ -347,6 +371,10 @@ export default function Sfoglia() {
     );
   }
 
+  const activeCategory =
+    category !== "all" ? categories.find((c) => c.id === category) : undefined;
+  const activeFilterCount = (category !== "all" ? 1 : 0) + brands.length;
+
   return (
     <AppLayout>
       <div className="space-y-5">
@@ -362,52 +390,97 @@ export default function Sfoglia() {
 
         <GlutenWarning />
 
-        {/* Search bar */}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cerca prodotti o marche…"
-            className="w-full rounded-full border border-border bg-card/80 py-3 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground outline-none backdrop-blur-sm focus:border-primary"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground hover:bg-secondary"
-              aria-label="Cancella ricerca"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+        {/* Search bar + Filtri button */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cerca prodotti o marche…"
+              className="w-full rounded-full border border-border bg-card/80 py-3 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground outline-none backdrop-blur-sm focus:border-primary"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground hover:bg-secondary"
+                aria-label="Cancella ricerca"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(true)}
+            aria-label={
+              activeFilterCount > 0
+                ? `Filtri (${activeFilterCount} attivi)`
+                : "Filtri"
+            }
+            className={cn(
+              "relative flex flex-shrink-0 items-center gap-1.5 rounded-full border px-4 py-3 text-sm font-medium transition active:scale-95",
+              activeFilterCount > 0
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-card/80 text-foreground backdrop-blur-sm",
+            )}
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <span>Filtri</span>
+            {activeFilterCount > 0 && (
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-background px-1 text-[11px] font-semibold text-foreground">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
         </div>
 
-        {/* Category pills — horizontal scroll */}
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex gap-2">
-            {categories.map((c) => {
-              const active = category === c.id;
-              return (
+        {/* Active filters — tap X to remove one */}
+        {activeFilterCount > 0 && (
+          <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex gap-2">
+              {activeCategory && (
+                <FilterChip
+                  label={`${activeCategory.emoji} ${activeCategory.label}`}
+                  onRemove={() => setCategory("all")}
+                />
+              )}
+              {brands.map((id) => (
+                <FilterChip
+                  key={id}
+                  label={brandById(id)?.label ?? id}
+                  onRemove={() => setBrands((prev) => prev.filter((b) => b !== id))}
+                />
+              ))}
+              {activeFilterCount > 1 && (
                 <button
-                  key={c.id}
                   type="button"
-                  onClick={() => setCategory(c.id)}
-                  className={cn(
-                    "flex flex-shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition active:scale-95",
-                    active
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-card/60 text-foreground",
-                  )}
+                  onClick={() => {
+                    setCategory("all");
+                    setBrands([]);
+                  }}
+                  className="flex-shrink-0 px-2 text-xs text-muted-foreground underline-offset-2 hover:underline"
                 >
-                  <span aria-hidden="true">{c.emoji}</span>
-                  <span>{c.label}</span>
+                  Azzera tutto
                 </button>
-              );
-            })}
+              )}
+            </div>
           </div>
-        </div>
+        )}
+
+        <FiltersSheet
+          open={filtersOpen}
+          onOpenChange={setFiltersOpen}
+          categories={categories}
+          category={category}
+          brands={brands}
+          onApply={(f) => {
+            setCategory(f.category);
+            setBrands(f.brands);
+          }}
+        />
 
         {/* Result count / status */}
         {!loading && (
@@ -432,7 +505,7 @@ export default function Sfoglia() {
               Nessun prodotto trovato
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Prova a cambiare categoria o ricerca
+              Prova a cambiare filtri o ricerca
             </p>
           </div>
         )}
@@ -523,5 +596,21 @@ export default function Sfoglia() {
         )}
       </div>
     </AppLayout>
+  );
+}
+
+function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <span className="flex flex-shrink-0 items-center gap-1 rounded-full border border-foreground bg-foreground py-1.5 pl-3 pr-1.5 text-xs font-medium text-background">
+      <span>{label}</span>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="grid h-4 w-4 place-items-center rounded-full hover:bg-background/20"
+        aria-label={`Rimuovi filtro ${label}`}
+      >
+        <X className="h-3 w-3" />
+      </button>
+    </span>
   );
 }
